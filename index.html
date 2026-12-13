@@ -1,97 +1,518 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8"/>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <title>QuickDrop</title>
-        <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickDrop</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --danger: #f87171; --text: #f8fafc; --muted: #94a3b8; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 24px 16px; }
-    .container { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 16px; }
-    .card { background: var(--card); padding: 20px; border-radius: 14px; border: 1px solid #334155; }
-    .header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    h1 { margin: 0; font-size: 1.35rem; }
-    .badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; font-weight: 600; background: #0c4a6e; color: var(--accent); }
-    .badge.local { background: #14532d; color: #4ade80; }
-    .status { font-size: 0.9rem; color: var(--muted); margin-top: 6px; }
-    .status.connected { color: #4ade80; font-weight: 600; }
-    #qrcode { background: #fff; padding: 10px; border-radius: 10px; width: fit-content; margin: 14px auto; }
-    .row { display: flex; gap: 8px; margin-top: 10px; }
-    input[type="text"] { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: var(--bg); color: var(--text); font-size: 1rem; }
-    button { padding: 10px 14px; border-radius: 8px; border: none; background: var(--accent); color: #0f172a; font-weight: 600; cursor: pointer; }
-    .dropzone { border: 2px dashed #475569; border-radius: 12px; padding: 28px 16px; text-align: center; cursor: pointer; transition: 0.2s; }
-    .dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
-    progress { width: 100%; height: 10px; margin-top: 10px; accent-color: var(--accent); }
-    .file-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #334155; font-size: 0.9rem; gap: 10px; }
-    .file-item:last-child { border-bottom: none; }
-    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .actions { display: flex; gap: 12px; align-items: center; flex-shrink: 0; }
-    .actions a { color: var(--accent); text-decoration: none; font-weight: 600; }
-    .actions .del { background: none; color: var(--danger); padding: 0; font-size: 0.85rem; }
-    .hidden { display: none; }
+    :root {
+      --bg: #f5f5f2;
+      --surface: #ffffff;
+      --surface-subtle: #fafaf8;
+      --ink: #141413;
+      --muted: #6e6e68;
+      --border: #e4e4de;
+      --border-strong: #c8c8c0;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --danger: #dc2626;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: -0.04em;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 550;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .pill.connected {
+      background: var(--green-bg);
+      border-color: #bbf7d0;
+      color: var(--green);
+    }
+
+    .pill.connected .dot { background: var(--green); }
+
+    /* Main Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 740px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* Pairing Column */
+    .qr-frame {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    #qrcode {
+      background: #fff;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      line-height: 0;
+    }
+
+    .code-box {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    .code-label { font-size: 0.75rem; color: var(--muted); }
+    .code-value {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .copy-btn {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: var(--bg); }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .connect-form {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .connect-form input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .connect-form input:focus { border-color: var(--ink); }
+
+    .btn-primary {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 9px;
+      border: none;
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: opacity 0.15s;
+    }
+
+    .btn-primary:hover { opacity: 0.88; }
+
+    /* Transfer Column */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      background: var(--surface-subtle);
+      border-radius: 12px;
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--ink);
+      background: #efefea;
+    }
+
+    .dropzone.disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .drop-icon {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+
+    .dropzone strong { display: block; font-size: 0.95rem; margin-bottom: 4px; }
+    .dropzone span { font-size: 0.82rem; color: var(--muted); }
+
+    /* Progress */
+    .progress-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ink);
+      transition: width 0.15s linear;
+    }
+
+    /* File List */
+    .empty-files {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 18px 0;
+    }
+
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .file-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .file-item:first-child { padding-top: 0; }
+
+    .file-info { min-width: 0; }
+    .file-name {
+      font-size: 0.9rem;
+      font-weight: 550;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-size {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn-link {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+    }
+
+    .btn-link:hover { background: var(--bg); }
+
+    .btn-del {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 550;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
-    </head>
-    <body>
-        <div class="container">
-            <div class="card">
-                <div class="header">
-                    <h1>QuickDrop</h1>
-                    <span id ="mode-badge" class=""badge>Detecting...</span>
-                </div>
-                <div id="status" class="status">Initializing...</div>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">QD</div>
+        <h1>QuickDrop</h1>
+      </div>
+      <div class="status-group">
+        <span id="mode-badge" class="pill">Detecting...</span>
+        <span id="status-pill" class="pill">
+          <span class="dot"></span>
+          <span id="status-text">Initializing...</span>
+        </span>
+      </div>
+    </header>
 
-                <div id="qr-section" class="hidden">
-                    <div id="qrcode"></div>
-                    <div id="qr-caption" style="text-align:center; font-size:0.85rem; color:var(--muted);"></div>
-                </div>
+    <main class="grid">
+      <!-- Left: Pairing -->
+      <section class="card" id="pair-card">
+        <div class="card-title">Pair Device</div>
 
-                <div id="p2p-controls" class="row-hidden">
-                    <input type="text" id="peer-id-input" placeholder="enter 5-digit room code."/>
-                    <button id="connect-btn">Connect</button>button</button>
-                </div>
+        <div id="qr-section" class="qr-frame hidden">
+          <div id="qrcode"></div>
+          <div class="code-box" id="code-box">
+            <div>
+              <div class="code-label" id="code-label">Room Code</div>
+              <div class="code-value" id="code-value">-----</div>
             </div>
-
-            <div id="transfer-panel" class="card-hidden">
-                <div id="dropzone" class="dropzone">
-                    <strong>Click or Drop Any File Here</strong>
-                    <div id="drop-hint" style="font-size:0.85rem; color:var(--muted); margin-top:4px;">Supports all file types</div>
-                    <input type="file" id="file-input" multiple class="hidden"/>
-                </div>
-                <div id="progress-wrap" class="hidden">
-                    <div id="progress-label" style="font-size:0.85rem; margin-top:10px; color:var(--muted);"></div>
-                    <progress id="progress-bar" value="0" max="100"></progress>
-                </div>
-            </div>
-
-            <div id="files-panel" class="card hidden">
-                <div style="font-weight:600; margin-bottom:8px;">Files</div>
-                <div id="file-list"></div>
-            </div>
+            <button class="copy-btn" id="copy-btn">Copy</button>
+          </div>
         </div>
 
+        <div id="p2p-controls" class="hidden">
+          <div class="divider">or join a room</div>
+          <div class="connect-form">
+            <input type="text" id="peer-id-input" placeholder="5-digit code" maxlength="10" />
+            <button id="connect-btn" class="btn-primary">Connect</button>
+          </div>
+        </div>
+      </section>
 
-    <script>
+      <!-- Right: Transfer & Files -->
+      <section class="workspace">
+        <div class="card">
+          <div class="card-title">Send Files</div>
+          <div id="dropzone" class="dropzone disabled">
+            <div class="drop-icon">&#8593;</div>
+            <strong id="drop-title">Waiting for device connection</strong>
+            <span id="drop-hint">Pair a device on the left to start sending any file type</span>
+            <input type="file" id="file-input" multiple class="hidden" />
+          </div>
+
+          <div id="progress-wrap" class="progress-box hidden">
+            <div class="progress-meta">
+              <span id="progress-label">Transferring...</span>
+              <span id="progress-pct" style="font-family: var(--mono);">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Files</div>
+          <div id="file-list">
+            <div class="empty-files">No files transferred yet.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
     const isLocalMode =
       window.location.protocol === "http:" &&
       /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(window.location.hostname);
 
-    const badgeEl = document.getElementById("mode-badge");
-    const statusEl = document.getElementById("status");
+    const modeBadge = document.getElementById("mode-badge");
+    const statusPill = document.getElementById("status-pill");
+    const statusText = document.getElementById("status-text");
     const qrSection = document.getElementById("qr-section");
-    const qrCaption = document.getElementById("qr-caption");
+    const codeLabel = document.getElementById("code-label");
+    const codeValue = document.getElementById("code-value");
+    const copyBtn = document.getElementById("copy-btn");
     const p2pControls = document.getElementById("p2p-controls");
-    const transferPanel = document.getElementById("transfer-panel");
-    const filesPanel = document.getElementById("files-panel");
+    const dropzone = document.getElementById("dropzone");
+    const dropTitle = document.getElementById("drop-title");
+    const dropHint = document.getElementById("drop-hint");
+    const fileInput = document.getElementById("file-input");
     const fileListEl = document.getElementById("file-list");
     const progressWrap = document.getElementById("progress-wrap");
-    const progressBar = document.getElementById("progress-bar");
     const progressLabel = document.getElementById("progress-label");
+    const progressPct = document.getElementById("progress-pct");
+    const progressFill = document.getElementById("progress-fill");
 
     let sendHandler = null;
+    let copyTarget = "";
+
+    copyBtn.onclick = async () => {
+      if (!copyTarget) return;
+      await navigator.clipboard.writeText(copyTarget);
+      copyBtn.textContent = "Copied";
+      setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
+    };
+
+    function setStatus(text, isConnected = false) {
+      statusText.textContent = text;
+      statusPill.classList.toggle("connected", isConnected);
+    }
+
+    function enableDropzone(hintText) {
+      dropzone.classList.remove("disabled");
+      dropTitle.textContent = "Drop files here or click to browse";
+      dropHint.textContent = hintText;
+    }
 
     function formatSize(bytes) {
       if (bytes >= 1024 ** 3) return (bytes / 1024 ** 3).toFixed(2) + " GB";
@@ -103,50 +524,56 @@
     function updateProgress(label, pct) {
       progressWrap.classList.remove("hidden");
       progressLabel.textContent = label;
-      progressBar.value = pct;
+      progressPct.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
     }
 
-    function renderQR(url, caption) {
+    function renderQR(url, label, value, copyVal) {
       const box = document.getElementById("qrcode");
       box.innerHTML = "";
-      new QRCode(box, { text: url, width: 150, height: 150 });
-      qrCaption.innerHTML = caption;
+      new QRCode(box, { text: url, width: 156, height: 156, colorDark: "#141413", colorLight: "#ffffff" });
+      codeLabel.textContent = label;
+      codeValue.textContent = value;
+      copyTarget = copyVal;
       qrSection.classList.remove("hidden");
     }
 
-   
+    // ==========================================
+    // ENGINE 1: LOCAL TURBO (HTTP + WEBSOCKET)
+    // ==========================================
     async function initLocalMode() {
-      badgeEl.textContent = "Local Turbo (HTTP)";
-      badgeEl.classList.add("local");
-      statusEl.textContent = "Connected to local server. Ready for 10–20 GB files.";
-      statusEl.classList.add("connected");
-      transferPanel.classList.remove("hidden");
+      modeBadge.textContent = "Local Turbo";
+      setStatus("Ready (LAN / USB)", true);
+      enableDropzone("Streams directly to disk • Supports 10–20 GB files");
 
       try {
         const res = await fetch("/info");
         const { url } = await res.json();
-        if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
-          renderQR(url, `Scan on phone: <strong style="color:var(--text)">${url}</strong>`);
-        }
+        renderQR(url, "Local Address", url.replace("http://", ""), url);
       } catch {}
 
       async function loadFiles() {
         const res = await fetch("/files");
         const files = await res.json();
+        if (files.length === 0) {
+          fileListEl.innerHTML = `<div class="empty-files">No files in shared folder yet.</div>`;
+          return;
+        }
         fileListEl.innerHTML = "";
-        filesPanel.classList.toggle("hidden", files.length === 0);
-
         for (const f of files) {
           const item = document.createElement("div");
           item.className = "file-item";
           const safeUrl = `/download/${encodeURIComponent(f.name)}`;
           item.innerHTML = `
-            <span class="file-name" title="${f.name}">${f.name} (${formatSize(f.size)})</span>
+            <div class="file-info">
+              <div class="file-name" title="${f.name}">${f.name}</div>
+              <div class="file-size">${formatSize(f.size)}</div>
+            </div>
             <div class="actions">
-              <a href="${safeUrl}" download="${f.name}">Download</a>
-              <button class="del">Delete</button>
+              <a class="btn-link" href="${safeUrl}" download="${f.name}">Download</a>
+              <button class="btn-del">Delete</button>
             </div>`;
-          item.querySelector(".del").onclick = async () => {
+          item.querySelector(".btn-del").onclick = async () => {
             await fetch(`/files/${encodeURIComponent(f.name)}`, { method: "DELETE" });
           };
           fileListEl.appendChild(item);
@@ -165,13 +592,10 @@
         xhr.upload.onprogress = (e) => {
           if (e.lengthComputable) {
             const pct = Math.round((e.loaded / e.total) * 100);
-            updateProgress(`Uploading ${file.name} (${pct}%)`, pct);
+            updateProgress(`Uploading ${file.name}`, pct);
           }
         };
-        xhr.onload = () => {
-          updateProgress(`Uploaded ${file.name}`, 100);
-          resolve();
-        };
+        xhr.onload = () => { updateProgress(`Uploaded ${file.name}`, 100); resolve(); };
         xhr.onerror = () => reject(new Error("Upload failed"));
         xhr.open("POST", "/upload");
         xhr.send(form);
@@ -180,10 +604,12 @@
       await loadFiles();
     }
 
- 
+    // ==========================================
+    // ENGINE 2: CLOUD P2P (WEBRTC / PEERJS)
+    // ==========================================
     function initWebRtcMode() {
-      badgeEl.textContent = "Cloud P2P (WebRTC)";
-      statusEl.textContent = "Connecting to signaling server...";
+      modeBadge.textContent = "Cloud P2P";
+      setStatus("Connecting...");
       p2pControls.classList.remove("hidden");
 
       const PREFIX = "qdrop-v1-";
@@ -194,13 +620,14 @@
       let incomingMeta = null;
       let incomingChunks = [];
       let receivedBytes = 0;
+      let hasFiles = false;
 
       const peer = new Peer(PREFIX + shortCode);
 
       peer.on("open", () => {
-        statusEl.textContent = "Ready. Scan QR or enter room code to pair.";
+        setStatus("Waiting for peer");
         const joinUrl = `${window.location.origin}${window.location.pathname}?join=${shortCode}`;
-        renderQR(joinUrl, `Room Code: <strong style="color:var(--text)">${shortCode}</strong>`);
+        renderQR(joinUrl, "Your Room Code", shortCode, shortCode);
 
         const targetCode = new URLSearchParams(window.location.search).get("join");
         if (targetCode) connectToPeer(targetCode);
@@ -214,18 +641,15 @@
       };
 
       function connectToPeer(code) {
-        statusEl.textContent = `Connecting to ${code}...`;
+        setStatus(`Pairing ${code}...`);
         setupConn(peer.connect(PREFIX + code, { reliable: true }));
       }
 
       function setupConn(conn) {
         activeConn = conn;
         conn.on("open", () => {
-          statusEl.textContent = "Connected P2P! Ready to transfer.";
-          statusEl.classList.add("connected");
-          qrSection.classList.add("hidden");
-          p2pControls.classList.add("hidden");
-          transferPanel.classList.remove("hidden");
+          setStatus("Connected P2P", true);
+          enableDropzone("Direct encrypted browser-to-browser transfer");
         });
 
         conn.on("data", (data) => {
@@ -233,16 +657,21 @@
             incomingMeta = data;
             incomingChunks = [];
             receivedBytes = 0;
-            updateProgress(`Receiving ${data.name}...`, 0);
+            updateProgress(`Receiving ${data.name}`, 0);
           } else if (data.type === "end") {
             const blob = new Blob(incomingChunks, { type: incomingMeta.mime });
             const url = URL.createObjectURL(blob);
-            filesPanel.classList.remove("hidden");
+            if (!hasFiles) { fileListEl.innerHTML = ""; hasFiles = true; }
             const item = document.createElement("div");
             item.className = "file-item";
             item.innerHTML = `
-              <span class="file-name">${incomingMeta.name} (${formatSize(incomingMeta.size)})</span>
-              <div class="actions"><a href="${url}" download="${incomingMeta.name}">Download</a></div>`;
+              <div class="file-info">
+                <div class="file-name" title="${incomingMeta.name}">${incomingMeta.name}</div>
+                <div class="file-size">${formatSize(incomingMeta.size)}</div>
+              </div>
+              <div class="actions">
+                <a class="btn-link" href="${url}" download="${incomingMeta.name}">Download</a>
+              </div>`;
             fileListEl.prepend(item);
             updateProgress(`Received ${incomingMeta.name}`, 100);
             incomingChunks = [];
@@ -250,13 +679,15 @@
             incomingChunks.push(data);
             receivedBytes += data.byteLength;
             const pct = Math.min(100, Math.round((receivedBytes / incomingMeta.size) * 100));
-            updateProgress(`Receiving ${incomingMeta.name} (${pct}%)`, pct);
+            updateProgress(`Receiving ${incomingMeta.name}`, pct);
           }
         });
 
         conn.on("close", () => {
-          statusEl.textContent = "Peer disconnected. Refresh to reconnect.";
-          statusEl.classList.remove("connected");
+          setStatus("Disconnected");
+          dropzone.classList.add("disabled");
+          dropTitle.textContent = "Peer disconnected";
+          dropHint.textContent = "Refresh the page to start a new session";
         });
       }
 
@@ -277,16 +708,14 @@
           const buffer = await file.slice(offset, offset + CHUNK_SIZE).arrayBuffer();
           activeConn.send(buffer);
           offset += buffer.byteLength;
-          updateProgress(`Sending ${file.name} (${Math.round((offset / file.size) * 100)}%)`, Math.round((offset / file.size) * 100));
+          updateProgress(`Sending ${file.name}`, Math.round((offset / file.size) * 100));
         }
         activeConn.send({ type: "end" });
         updateProgress(`Sent ${file.name}`, 100);
       };
     }
 
-    const dropzone = document.getElementById("dropzone");
-    const fileInput = document.getElementById("file-input");
-
+    // Shared drag-and-drop / file picker wiring
     async function handleFiles(fileList) {
       for (const file of fileList) {
         if (sendHandler) await sendHandler(file);
@@ -299,9 +728,8 @@
     dropzone.ondragleave = () => dropzone.classList.remove("dragover");
     dropzone.ondrop = async (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); await handleFiles(e.dataTransfer.files); };
 
-    // Boot the right engine
     if (isLocalMode) initLocalMode();
     else initWebRtcMode();
-  </script>    
-    </body>
+  </script>
+</body>
 </html>
