@@ -1,0 +1,4 @@
+venv/
+shared/
+__pycache__/
+.vscode/

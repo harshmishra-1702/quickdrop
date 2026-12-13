@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>QuickDrop</title>
+        <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --danger: #f87171; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 24px 16px; }
+    .container { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); padding: 20px; border-radius: 14px; border: 1px solid #334155; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; font-weight: 600; background: #0c4a6e; color: var(--accent); }
+    .badge.local { background: #14532d; color: #4ade80; }
+    .status { font-size: 0.9rem; color: var(--muted); margin-top: 6px; }
+    .status.connected { color: #4ade80; font-weight: 600; }
+    #qrcode { background: #fff; padding: 10px; border-radius: 10px; width: fit-content; margin: 14px auto; }
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    input[type="text"] { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: var(--bg); color: var(--text); font-size: 1rem; }
+    button { padding: 10px 14px; border-radius: 8px; border: none; background: var(--accent); color: #0f172a; font-weight: 600; cursor: pointer; }
+    .dropzone { border: 2px dashed #475569; border-radius: 12px; padding: 28px 16px; text-align: center; cursor: pointer; transition: 0.2s; }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+    progress { width: 100%; height: 10px; margin-top: 10px; accent-color: var(--accent); }
+    .file-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #334155; font-size: 0.9rem; gap: 10px; }
+    .file-item:last-child { border-bottom: none; }
+    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .actions { display: flex; gap: 12px; align-items: center; flex-shrink: 0; }
+    .actions a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .actions .del { background: none; color: var(--danger); padding: 0; font-size: 0.85rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+    </head>
+    <body>
+        <div class="container">
+            <div class="card">
+                <div class="header">
+                    <h1>QuickDrop</h1>
+                    <span id ="mode-badge" class=""badge>Detecting...</span>
+                </div>
+                <div id="status" class="status">Initializing...</div>
+
+                <div id="qr-section" class="hidden">
+                    <div id="qrcode"></div>
+                    <div id="qr-caption" style="text-align:center; font-size:0.85rem; color:var(--muted);"></div>
+                </div>
+
+                <div id="p2p-controls" class="row-hidden">
+                    <input type="text" id="peer-id-input" placeholder="enter 5-digit room code."/>
+                    <button id="connect-btn">Connect</button>button</button>
+                </div>
+            </div>
+
+            <div id="transfer-panel" class="card-hidden">
+                <div id="dropzone" class="dropzone">
+                    <strong>Click or Drop Any File Here</strong>
+                    <div id="drop-hint" style="font-size:0.85rem; color:var(--muted); margin-top:4px;">Supports all file types</div>
+                    <input type="file" id="file-input" multiple class="hidden"/>
+                </div>
+                <div id="progress-wrap" class="hidden">
+                    <div id="progress-label" style="font-size:0.85rem; margin-top:10px; color:var(--muted);"></div>
+                    <progress id="progress-bar" value="0" max="100"></progress>
+                </div>
+            </div>
+
+            <div id="files-panel" class="card hidden">
+                <div style="font-weight:600; margin-bottom:8px;">Files</div>
+                <div id="file-list"></div>
+            </div>
+        </div>
+
+
+    <script>
+    const isLocalMode =
+      window.location.protocol === "http:" &&
+      /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(window.location.hostname);
+
+    const badgeEl = document.getElementById("mode-badge");
+    const statusEl = document.getElementById("status");
+    const qrSection = document.getElementById("qr-section");
+    const qrCaption = document.getElementById("qr-caption");
+    const p2pControls = document.getElementById("p2p-controls");
+    const transferPanel = document.getElementById("transfer-panel");
+    const filesPanel = document.getElementById("files-panel");
+    const fileListEl = document.getElementById("file-list");
+    const progressWrap = document.getElementById("progress-wrap");
+    const progressBar = document.getElementById("progress-bar");
+    const progressLabel = document.getElementById("progress-label");
+
+    let sendHandler = null;
+
+    function formatSize(bytes) {
+      if (bytes >= 1024 ** 3) return (bytes / 1024 ** 3).toFixed(2) + " GB";
+      if (bytes >= 1024 ** 2) return (bytes / 1024 ** 2).toFixed(2) + " MB";
+      if (bytes >= 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return bytes + " B";
+    }
+
+    function updateProgress(label, pct) {
+      progressWrap.classList.remove("hidden");
+      progressLabel.textContent = label;
+      progressBar.value = pct;
+    }
+
+    function renderQR(url, caption) {
+      const box = document.getElementById("qrcode");
+      box.innerHTML = "";
+      new QRCode(box, { text: url, width: 150, height: 150 });
+      qrCaption.innerHTML = caption;
+      qrSection.classList.remove("hidden");
+    }
+
+   
+    async function initLocalMode() {
+      badgeEl.textContent = "Local Turbo (HTTP)";
+      badgeEl.classList.add("local");
+      statusEl.textContent = "Connected to local server. Ready for 10–20 GB files.";
+      statusEl.classList.add("connected");
+      transferPanel.classList.remove("hidden");
+
+      try {
+        const res = await fetch("/info");
+        const { url } = await res.json();
+        if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+          renderQR(url, `Scan on phone: <strong style="color:var(--text)">${url}</strong>`);
+        }
+      } catch {}
+
+      async function loadFiles() {
+        const res = await fetch("/files");
+        const files = await res.json();
+        fileListEl.innerHTML = "";
+        filesPanel.classList.toggle("hidden", files.length === 0);
+
+        for (const f of files) {
+          const item = document.createElement("div");
+          item.className = "file-item";
+          const safeUrl = `/download/${encodeURIComponent(f.name)}`;
+          item.innerHTML = `
+            <span class="file-name" title="${f.name}">${f.name} (${formatSize(f.size)})</span>
+            <div class="actions">
+              <a href="${safeUrl}" download="${f.name}">Download</a>
+              <button class="del">Delete</button>
+            </div>`;
+          item.querySelector(".del").onclick = async () => {
+            await fetch(`/files/${encodeURIComponent(f.name)}`, { method: "DELETE" });
+          };
+          fileListEl.appendChild(item);
+        }
+      }
+
+      const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(`${wsProto}//${window.location.host}/ws`);
+      ws.onmessage = () => loadFiles();
+
+      sendHandler = (file) => new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const form = new FormData();
+        form.append("file", file);
+
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) {
+            const pct = Math.round((e.loaded / e.total) * 100);
+            updateProgress(`Uploading ${file.name} (${pct}%)`, pct);
+          }
+        };
+        xhr.onload = () => {
+          updateProgress(`Uploaded ${file.name}`, 100);
+          resolve();
+        };
+        xhr.onerror = () => reject(new Error("Upload failed"));
+        xhr.open("POST", "/upload");
+        xhr.send(form);
+      });
+
+      await loadFiles();
+    }
+
+ 
+    function initWebRtcMode() {
+      badgeEl.textContent = "Cloud P2P (WebRTC)";
+      statusEl.textContent = "Connecting to signaling server...";
+      p2pControls.classList.remove("hidden");
+
+      const PREFIX = "qdrop-v1-";
+      const CHUNK_SIZE = 16 * 1024;
+      const shortCode = Math.floor(10000 + Math.random() * 90000).toString();
+
+      let activeConn = null;
+      let incomingMeta = null;
+      let incomingChunks = [];
+      let receivedBytes = 0;
+
+      const peer = new Peer(PREFIX + shortCode);
+
+      peer.on("open", () => {
+        statusEl.textContent = "Ready. Scan QR or enter room code to pair.";
+        const joinUrl = `${window.location.origin}${window.location.pathname}?join=${shortCode}`;
+        renderQR(joinUrl, `Room Code: <strong style="color:var(--text)">${shortCode}</strong>`);
+
+        const targetCode = new URLSearchParams(window.location.search).get("join");
+        if (targetCode) connectToPeer(targetCode);
+      });
+
+      peer.on("connection", (conn) => setupConn(conn));
+
+      document.getElementById("connect-btn").onclick = () => {
+        const code = document.getElementById("peer-id-input").value.trim();
+        if (code) connectToPeer(code);
+      };
+
+      function connectToPeer(code) {
+        statusEl.textContent = `Connecting to ${code}...`;
+        setupConn(peer.connect(PREFIX + code, { reliable: true }));
+      }
+
+      function setupConn(conn) {
+        activeConn = conn;
+        conn.on("open", () => {
+          statusEl.textContent = "Connected P2P! Ready to transfer.";
+          statusEl.classList.add("connected");
+          qrSection.classList.add("hidden");
+          p2pControls.classList.add("hidden");
+          transferPanel.classList.remove("hidden");
+        });
+
+        conn.on("data", (data) => {
+          if (data.type === "meta") {
+            incomingMeta = data;
+            incomingChunks = [];
+            receivedBytes = 0;
+            updateProgress(`Receiving ${data.name}...`, 0);
+          } else if (data.type === "end") {
+            const blob = new Blob(incomingChunks, { type: incomingMeta.mime });
+            const url = URL.createObjectURL(blob);
+            filesPanel.classList.remove("hidden");
+            const item = document.createElement("div");
+            item.className = "file-item";
+            item.innerHTML = `
+              <span class="file-name">${incomingMeta.name} (${formatSize(incomingMeta.size)})</span>
+              <div class="actions"><a href="${url}" download="${incomingMeta.name}">Download</a></div>`;
+            fileListEl.prepend(item);
+            updateProgress(`Received ${incomingMeta.name}`, 100);
+            incomingChunks = [];
+          } else {
+            incomingChunks.push(data);
+            receivedBytes += data.byteLength;
+            const pct = Math.min(100, Math.round((receivedBytes / incomingMeta.size) * 100));
+            updateProgress(`Receiving ${incomingMeta.name} (${pct}%)`, pct);
+          }
+        });
+
+        conn.on("close", () => {
+          statusEl.textContent = "Peer disconnected. Refresh to reconnect.";
+          statusEl.classList.remove("connected");
+        });
+      }
+
+      sendHandler = async (file) => {
+        if (!activeConn || !activeConn.open) return;
+        if (file.size > 1024 ** 3) {
+          const ok = confirm("This file is over 1 GB. WebRTC holds files in browser RAM and may crash. Use Local Turbo Mode for huge files. Continue anyway?");
+          if (!ok) return;
+        }
+
+        activeConn.send({ type: "meta", name: file.name, size: file.size, mime: file.type || "application/octet-stream" });
+        let offset = 0;
+        while (offset < file.size) {
+          if (activeConn.dataChannel && activeConn.dataChannel.bufferedAmount > 1024 * 1024) {
+            await new Promise((r) => setTimeout(r, 20));
+            continue;
+          }
+          const buffer = await file.slice(offset, offset + CHUNK_SIZE).arrayBuffer();
+          activeConn.send(buffer);
+          offset += buffer.byteLength;
+          updateProgress(`Sending ${file.name} (${Math.round((offset / file.size) * 100)}%)`, Math.round((offset / file.size) * 100));
+        }
+        activeConn.send({ type: "end" });
+        updateProgress(`Sent ${file.name}`, 100);
+      };
+    }
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("file-input");
+
+    async function handleFiles(fileList) {
+      for (const file of fileList) {
+        if (sendHandler) await sendHandler(file);
+      }
+    }
+
+    dropzone.onclick = () => fileInput.click();
+    fileInput.onchange = async () => { await handleFiles(fileInput.files); fileInput.value = ""; };
+    dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add("dragover"); };
+    dropzone.ondragleave = () => dropzone.classList.remove("dragover");
+    dropzone.ondrop = async (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); await handleFiles(e.dataTransfer.files); };
+
+    // Boot the right engine
+    if (isLocalMode) initLocalMode();
+    else initWebRtcMode();
+  </script>    
+    </body>
+</html>
