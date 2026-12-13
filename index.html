@@ -15,14 +15,37 @@
       --muted: #6e6e68;
       --border: #e4e4de;
       --border-strong: #c8c8c0;
+      --bubble-sent: #1c1c1a;
+      --bubble-sent-text: #f5f5f2;
+      --bubble-recv: #efefea;
+      --bubble-recv-text: #141413;
+      --link-sent: #93c5fd;
+      --link-recv: #0369a1;
       --green: #15803d;
       --green-bg: #dcfce7;
       --amber: #b45309;
-      --amber-bg: #fef3c7;
-      --danger: #dc2626;
       --radius: 14px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111110;
+      --surface: #191917;
+      --surface-subtle: #20201d;
+      --ink: #ecece6;
+      --muted: #98988e;
+      --border: #2b2b27;
+      --border-strong: #3d3d37;
+      --bubble-sent: #25332b;
+      --bubble-sent-text: #eef5f0;
+      --bubble-recv: #242421;
+      --bubble-recv-text: #ecece6;
+      --link-sent: #86efac;
+      --link-recv: #7dd3fc;
+      --green: #4ade80;
+      --green-bg: #142b1d;
+      --amber: #fbbf24;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,18 +56,18 @@
       font-family: var(--sans);
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 32px 20px;
+      justify-content: center;
+      padding: 24px 16px;
+      transition: background 0.2s, color 0.2s;
       -webkit-font-smoothing: antialiased;
     }
 
     .app {
       width: 100%;
-      max-width: 860px;
+      max-width: 920px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     /* Top Bar */
@@ -54,40 +77,28 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      padding-bottom: 16px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
 
     .brand-mark {
       width: 30px;
       height: 30px;
       background: var(--ink);
-      color: #fff;
+      color: var(--bg);
       border-radius: 8px;
       display: grid;
       place-items: center;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       letter-spacing: -0.04em;
     }
 
-    .brand h1 {
-      font-size: 1.15rem;
-      font-weight: 650;
-      letter-spacing: -0.02em;
-    }
+    .brand h1 { font-size: 1.15rem; font-weight: 650; letter-spacing: -0.02em; }
 
-    .status-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .status-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .pill {
       display: inline-flex;
@@ -102,30 +113,32 @@
       color: var(--muted);
     }
 
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--amber);
-    }
-
-    .pill.connected {
-      background: var(--green-bg);
-      border-color: #bbf7d0;
-      color: var(--green);
-    }
-
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+    .pill.connected { background: var(--green-bg); border-color: transparent; color: var(--green); }
     .pill.connected .dot { background: var(--green); }
+
+    .theme-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 550;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--border-strong); }
 
     /* Main Grid */
     .grid {
       display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 20px;
+      grid-template-columns: 300px 1fr;
+      gap: 18px;
       align-items: start;
     }
 
-    @media (max-width: 740px) {
+    @media (max-width: 760px) {
       .grid { grid-template-columns: 1fr; }
     }
 
@@ -133,17 +146,16 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      padding: 20px;
     }
 
     .card-title {
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     /* Pairing Column */
@@ -151,18 +163,17 @@
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     #qrcode {
-      background: #fff;
+      background: #ffffff;
       padding: 10px;
       border-radius: 8px;
-      border: 1px solid var(--border);
       line-height: 0;
     }
 
@@ -177,13 +188,8 @@
       padding: 8px 12px;
     }
 
-    .code-label { font-size: 0.75rem; color: var(--muted); }
-    .code-value {
-      font-family: var(--mono);
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-    }
+    .code-label { font-size: 0.72rem; color: var(--muted); }
+    .code-value { font-family: var(--mono); font-size: 1rem; font-weight: 700; letter-spacing: 0.08em; }
 
     .copy-btn {
       background: var(--surface-subtle);
@@ -196,203 +202,233 @@
       cursor: pointer;
     }
 
-    .copy-btn:hover { background: var(--bg); }
-
     .divider {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 18px 0;
+      margin: 16px 0;
       color: var(--muted);
       font-size: 0.75rem;
     }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
-    .divider::before, .divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    .connect-form {
-      display: flex;
-      gap: 10px;
-      width: 100%;
-    }
+    .connect-form { display: flex; gap: 8px; width: 100%; }
 
     .connect-form input {
       flex: 1;
       min-width: 0;
-      height: 44px;
+      height: 42px;
       padding: 0 12px;
       border-radius: 9px;
       border: 1px solid var(--border-strong);
-      background: var(--surface);
+      background: var(--surface-subtle);
       color: var(--ink);
       font-family: var(--mono);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
-      transition: border-color 0.15s;
     }
-
     .connect-form input:focus { border-color: var(--ink); }
 
     .btn-primary {
-      height: 44px;
-      padding: 0 18px;
+      height: 42px;
+      padding: 0 16px;
       border-radius: 9px;
       border: none;
       background: var(--ink);
-      color: #fff;
-      font-size: 0.9rem;
+      color: var(--bg);
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: opacity 0.15s;
     }
-
     .btn-primary:hover { opacity: 0.88; }
 
-    /* Transfer Column */
-    .workspace {
+    /* Chat Column */
+    .chat-card {
+      padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      height: calc(100vh - 130px);
+      min-height: 480px;
+      max-height: 700px;
+      overflow: hidden;
+      position: relative;
     }
 
-    .dropzone {
-      border: 1.5px dashed var(--border-strong);
+    .chat-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       background: var(--surface-subtle);
-      border-radius: 12px;
-      padding: 40px 20px;
+    }
+
+    .chat-empty {
+      margin: auto;
       text-align: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      color: var(--muted);
+      font-size: 0.88rem;
+      max-width: 280px;
+      line-height: 1.5;
     }
 
-    .dropzone:hover, .dropzone.dragover {
-      border-color: var(--ink);
-      background: #efefea;
-    }
-
-    .dropzone.disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
+    .drop-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 20, 19, 0.72);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      font-weight: 600;
+      z-index: 10;
       pointer-events: none;
     }
 
-    .drop-icon {
-      width: 40px;
-      height: 40px;
-      margin: 0 auto 12px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
-      font-size: 1.1rem;
+    /* Bubbles */
+    .bubble {
+      max-width: 78%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      word-wrap: break-word;
+      white-space: pre-wrap;
     }
 
-    .dropzone strong { display: block; font-size: 0.95rem; margin-bottom: 4px; }
-    .dropzone span { font-size: 0.82rem; color: var(--muted); }
-
-    /* Progress */
-    .progress-box {
-      margin-top: 16px;
-      padding: 12px 14px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+    .bubble.sent {
+      align-self: flex-end;
+      background: var(--bubble-sent);
+      color: var(--bubble-sent-text);
+      border-bottom-right-radius: 4px;
     }
 
-    .progress-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
+    .bubble.recv {
+      align-self: flex-start;
+      background: var(--bubble-recv);
+      color: var(--bubble-recv-text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .bubble.sent a { color: var(--link-sent); text-decoration: underline; }
+    .bubble.recv a { color: var(--link-recv); text-decoration: underline; }
+
+    /* Inline Image & File Cards inside Bubbles */
+    .img-preview {
+      display: block;
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 8px;
       margin-bottom: 8px;
-      color: var(--ink);
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    .file-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 200px;
+    }
+
+    .file-meta { min-width: 0; }
+    .file-title {
+      font-weight: 600;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-size { font-family: var(--mono); font-size: 0.74rem; opacity: 0.75; margin-top: 2px; }
+
+    .dl-btn {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      text-decoration: none !important;
+      border: 1px solid currentColor;
+      opacity: 0.9;
+      flex-shrink: 0;
+    }
+
+    /* Progress Bar */
+    .progress-bar-wrap {
+      padding: 8px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      color: var(--muted);
     }
 
     .progress-track {
       width: 100%;
-      height: 6px;
+      height: 5px;
       background: var(--border);
       border-radius: 999px;
       overflow: hidden;
+      margin-top: 6px;
     }
 
     .progress-fill {
       height: 100%;
       width: 0%;
       background: var(--ink);
-      transition: width 0.15s linear;
+      transition: width 0.12s linear;
     }
 
-    /* File List */
-    .empty-files {
-      font-size: 0.85rem;
-      color: var(--muted);
-      text-align: center;
-      padding: 18px 0;
-    }
-
-    .file-item {
+    /* Composer */
+    .composer {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .file-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .file-item:first-child { padding-top: 0; }
-
-    .file-info { min-width: 0; }
-    .file-name {
-      font-size: 0.9rem;
-      font-weight: 550;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .file-size {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .actions {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-shrink: 0;
-    }
-
-    .btn-link {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--ink);
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 7px;
-      border: 1px solid var(--border-strong);
+      gap: 8px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
       background: var(--surface);
     }
 
-    .btn-link:hover { background: var(--bg); }
+    .composer.disabled { opacity: 0.5; pointer-events: none; }
 
-    .btn-del {
-      background: none;
-      border: none;
-      color: var(--danger);
-      font-size: 0.8rem;
-      font-weight: 550;
+    .attach-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-size: 1.3rem;
+      line-height: 1;
       cursor: pointer;
-      padding: 4px 6px;
+      flex-shrink: 0;
     }
+    .attach-btn:hover { border-color: var(--ink); }
+
+    .msg-input {
+      flex: 1;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .msg-input:focus { border-color: var(--ink); }
 
     .hidden { display: none !important; }
   </style>
@@ -410,17 +446,18 @@
           <span class="dot"></span>
           <span id="status-text">Initializing...</span>
         </span>
+        <button id="theme-toggle" class="theme-btn" title="Toggle light/dark mode">Dark</button>
       </div>
     </header>
 
     <main class="grid">
       <!-- Left: Pairing -->
-      <section class="card" id="pair-card">
+      <section class="card">
         <div class="card-title">Pair Device</div>
 
         <div id="qr-section" class="qr-frame hidden">
           <div id="qrcode"></div>
-          <div class="code-box" id="code-box">
+          <div class="code-box">
             <div>
               <div class="code-label" id="code-label">Room Code</div>
               <div class="code-value" id="code-value">-----</div>
@@ -438,43 +475,62 @@
         </div>
       </section>
 
-      <!-- Right: Transfer & Files -->
-      <section class="workspace">
-        <div class="card">
-          <div class="card-title">Send Files</div>
-          <div id="dropzone" class="dropzone disabled">
-            <div class="drop-icon">&#8593;</div>
-            <strong id="drop-title">Waiting for device connection</strong>
-            <span id="drop-hint">Pair a device on the left to start sending any file type</span>
-            <input type="file" id="file-input" multiple class="hidden" />
-          </div>
+      <!-- Right: WhatsApp-style Chat & File Column -->
+      <section class="card chat-card" id="chat-card">
+        <div class="chat-header">
+          <strong style="color: var(--ink);">Transfer Chat</strong>
+          <span>Drag & drop any file here</span>
+        </div>
 
-          <div id="progress-wrap" class="progress-box hidden">
-            <div class="progress-meta">
-              <span id="progress-label">Transferring...</span>
-              <span id="progress-pct" style="font-family: var(--mono);">0%</span>
-            </div>
-            <div class="progress-track">
-              <div id="progress-fill" class="progress-fill"></div>
-            </div>
+        <div id="drop-overlay" class="drop-overlay hidden">Drop files to send</div>
+
+        <div id="chat-feed" class="chat-feed">
+          <div id="chat-empty" class="chat-empty">
+            Pair a device to start chatting, sharing links, and sending any file type.
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-title">Files</div>
-          <div id="file-list">
-            <div class="empty-files">No files transferred yet.</div>
+        <div id="progress-wrap" class="progress-bar-wrap hidden">
+          <div style="display:flex; justify-content:space-between;">
+            <span id="progress-label">Sending...</span>
+            <span id="progress-pct" style="font-family:var(--mono);">0%</span>
           </div>
+          <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+        </div>
+
+        <div id="composer" class="composer disabled">
+          <button id="attach-btn" class="attach-btn" title="Attach files">+</button>
+          <input type="file" id="file-input" multiple class="hidden" />
+          <input type="text" id="msg-input" class="msg-input" placeholder="Type a message or paste a link..." />
+          <button id="send-btn" class="btn-primary">Send</button>
         </div>
       </section>
     </main>
   </div>
 
   <script>
+    // ==========================================
+    // THEME TOGGLE (NIGHT-VISION FRIENDLY)
+    // ==========================================
+    const themeBtn = document.getElementById("theme-toggle");
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("qdrop-theme", theme);
+      themeBtn.textContent = theme === "dark" ? "Light" : "Dark";
+    }
+    const savedTheme = localStorage.getItem("qdrop-theme") ||
+      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    applyTheme(savedTheme);
+    themeBtn.onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+
+    // ==========================================
+    // CORE UI HELPERS
+    // ==========================================
     const isLocalMode =
       window.location.protocol === "http:" &&
       /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(window.location.hostname);
 
+    const clientId = Math.random().toString(36).slice(2, 10);
     const modeBadge = document.getElementById("mode-badge");
     const statusPill = document.getElementById("status-pill");
     const statusText = document.getElementById("status-text");
@@ -483,17 +539,22 @@
     const codeValue = document.getElementById("code-value");
     const copyBtn = document.getElementById("copy-btn");
     const p2pControls = document.getElementById("p2p-controls");
-    const dropzone = document.getElementById("dropzone");
-    const dropTitle = document.getElementById("drop-title");
-    const dropHint = document.getElementById("drop-hint");
+    const chatCard = document.getElementById("chat-card");
+    const chatFeed = document.getElementById("chat-feed");
+    const chatEmpty = document.getElementById("chat-empty");
+    const dropOverlay = document.getElementById("drop-overlay");
+    const composer = document.getElementById("composer");
+    const msgInput = document.getElementById("msg-input");
+    const sendBtn = document.getElementById("send-btn");
+    const attachBtn = document.getElementById("attach-btn");
     const fileInput = document.getElementById("file-input");
-    const fileListEl = document.getElementById("file-list");
     const progressWrap = document.getElementById("progress-wrap");
     const progressLabel = document.getElementById("progress-label");
     const progressPct = document.getElementById("progress-pct");
     const progressFill = document.getElementById("progress-fill");
 
-    let sendHandler = null;
+    let sendFileHandler = null;
+    let sendTextHandler = null;
     let copyTarget = "";
 
     copyBtn.onclick = async () => {
@@ -508,10 +569,9 @@
       statusPill.classList.toggle("connected", isConnected);
     }
 
-    function enableDropzone(hintText) {
-      dropzone.classList.remove("disabled");
-      dropTitle.textContent = "Drop files here or click to browse";
-      dropHint.textContent = hintText;
+    function enableChat() {
+      composer.classList.remove("disabled");
+      if (chatEmpty) chatEmpty.textContent = "Connected. Say hi, paste a link, or drop a file.";
     }
 
     function formatSize(bytes) {
@@ -521,17 +581,66 @@
       return bytes + " B";
     }
 
+    function isImageFile(name, mime = "") {
+      return mime.startsWith("image/") || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(name);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function linkify(text) {
+      const safe = escapeHtml(text);
+      return safe.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+    }
+
+    function appendTextBubble(text, direction) {
+      if (chatEmpty) chatEmpty.remove();
+      const div = document.createElement("div");
+      div.className = `bubble ${direction}`;
+      div.innerHTML = linkify(text);
+      chatFeed.appendChild(div);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
+
+    function appendFileBubble({ name, size, url, mime }, direction) {
+      if (chatEmpty) chatEmpty.remove();
+      const div = document.createElement("div");
+      div.className = `bubble ${direction}`;
+
+      const previewHtml = isImageFile(name, mime) && url
+        ? `<a href="${url}" target="_blank" rel="noopener"><img class="img-preview" src="${url}" alt="${escapeHtml(name)}" /></a>`
+        : "";
+
+      const dlHtml = url
+        ? `<a class="dl-btn" href="${url}" download="${escapeHtml(name)}">Download</a>`
+        : "";
+
+      div.innerHTML = `
+        ${previewHtml}
+        <div class="file-card">
+          <div class="file-meta">
+            <div class="file-title" title="${escapeHtml(name)}">${escapeHtml(name)}</div>
+            <div class="file-size">${formatSize(size)}</div>
+          </div>
+          ${dlHtml}
+        </div>`;
+      chatFeed.appendChild(div);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
+
     function updateProgress(label, pct) {
       progressWrap.classList.remove("hidden");
       progressLabel.textContent = label;
       progressPct.textContent = `${pct}%`;
       progressFill.style.width = `${pct}%`;
+      if (pct >= 100) setTimeout(() => progressWrap.classList.add("hidden"), 1200);
     }
 
     function renderQR(url, label, value, copyVal) {
       const box = document.getElementById("qrcode");
       box.innerHTML = "";
-      new QRCode(box, { text: url, width: 156, height: 156, colorDark: "#141413", colorLight: "#ffffff" });
+      new QRCode(box, { text: url, width: 150, height: 150, colorDark: "#141413", colorLight: "#ffffff" });
       codeLabel.textContent = label;
       codeValue.textContent = value;
       copyTarget = copyVal;
@@ -544,7 +653,7 @@
     async function initLocalMode() {
       modeBadge.textContent = "Local Turbo";
       setStatus("Ready (LAN / USB)", true);
-      enableDropzone("Streams directly to disk • Supports 10–20 GB files");
+      enableChat();
 
       try {
         const res = await fetch("/info");
@@ -552,56 +661,53 @@
         renderQR(url, "Local Address", url.replace("http://", ""), url);
       } catch {}
 
-      async function loadFiles() {
-        const res = await fetch("/files");
-        const files = await res.json();
-        if (files.length === 0) {
-          fileListEl.innerHTML = `<div class="empty-files">No files in shared folder yet.</div>`;
-          return;
-        }
-        fileListEl.innerHTML = "";
-        for (const f of files) {
-          const item = document.createElement("div");
-          item.className = "file-item";
-          const safeUrl = `/download/${encodeURIComponent(f.name)}`;
-          item.innerHTML = `
-            <div class="file-info">
-              <div class="file-name" title="${f.name}">${f.name}</div>
-              <div class="file-size">${formatSize(f.size)}</div>
-            </div>
-            <div class="actions">
-              <a class="btn-link" href="${safeUrl}" download="${f.name}">Download</a>
-              <button class="btn-del">Delete</button>
-            </div>`;
-          item.querySelector(".btn-del").onclick = async () => {
-            await fetch(`/files/${encodeURIComponent(f.name)}`, { method: "DELETE" });
-          };
-          fileListEl.appendChild(item);
+      function renderLocalItem(item) {
+        const dir = item.sender_id === clientId ? "sent" : "recv";
+        if (item.type === "text") {
+          appendTextBubble(item.text, dir);
+        } else if (item.type === "file") {
+          appendFileBubble({
+            name: item.name,
+            size: item.size,
+            url: `/download/${encodeURIComponent(item.name)}`
+          }, dir);
         }
       }
 
+      try {
+        const res = await fetch("/history");
+        const history = await res.json();
+        history.forEach(renderLocalItem);
+      } catch {}
+
       const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
       const ws = new WebSocket(`${wsProto}//${window.location.host}/ws`);
-      ws.onmessage = () => loadFiles();
+      ws.onmessage = (e) => {
+        try { renderLocalItem(JSON.parse(e.data)); } catch {}
+      };
 
-      sendHandler = (file) => new Promise((resolve, reject) => {
+      sendTextHandler = async (text) => {
+        await fetch("/message", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, sender_id: clientId })
+        });
+      };
+
+      sendFileHandler = (file) => new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         const form = new FormData();
         form.append("file", file);
+        form.append("sender_id", clientId);
 
         xhr.upload.onprogress = (e) => {
-          if (e.lengthComputable) {
-            const pct = Math.round((e.loaded / e.total) * 100);
-            updateProgress(`Uploading ${file.name}`, pct);
-          }
+          if (e.lengthComputable) updateProgress(`Uploading ${file.name}`, Math.round((e.loaded / e.total) * 100));
         };
-        xhr.onload = () => { updateProgress(`Uploaded ${file.name}`, 100); resolve(); };
+        xhr.onload = () => { updateProgress(`Sent ${file.name}`, 100); resolve(); };
         xhr.onerror = () => reject(new Error("Upload failed"));
         xhr.open("POST", "/upload");
         xhr.send(form);
       });
-
-      await loadFiles();
     }
 
     // ==========================================
@@ -620,7 +726,6 @@
       let incomingMeta = null;
       let incomingChunks = [];
       let receivedBytes = 0;
-      let hasFiles = false;
 
       const peer = new Peer(PREFIX + shortCode);
 
@@ -649,11 +754,13 @@
         activeConn = conn;
         conn.on("open", () => {
           setStatus("Connected P2P", true);
-          enableDropzone("Direct encrypted browser-to-browser transfer");
+          enableChat();
         });
 
         conn.on("data", (data) => {
-          if (data.type === "meta") {
+          if (data.type === "text") {
+            appendTextBubble(data.text, "recv");
+          } else if (data.type === "meta") {
             incomingMeta = data;
             incomingChunks = [];
             receivedBytes = 0;
@@ -661,18 +768,7 @@
           } else if (data.type === "end") {
             const blob = new Blob(incomingChunks, { type: incomingMeta.mime });
             const url = URL.createObjectURL(blob);
-            if (!hasFiles) { fileListEl.innerHTML = ""; hasFiles = true; }
-            const item = document.createElement("div");
-            item.className = "file-item";
-            item.innerHTML = `
-              <div class="file-info">
-                <div class="file-name" title="${incomingMeta.name}">${incomingMeta.name}</div>
-                <div class="file-size">${formatSize(incomingMeta.size)}</div>
-              </div>
-              <div class="actions">
-                <a class="btn-link" href="${url}" download="${incomingMeta.name}">Download</a>
-              </div>`;
-            fileListEl.prepend(item);
+            appendFileBubble({ name: incomingMeta.name, size: incomingMeta.size, url, mime: incomingMeta.mime }, "recv");
             updateProgress(`Received ${incomingMeta.name}`, 100);
             incomingChunks = [];
           } else {
@@ -685,20 +781,26 @@
 
         conn.on("close", () => {
           setStatus("Disconnected");
-          dropzone.classList.add("disabled");
-          dropTitle.textContent = "Peer disconnected";
-          dropHint.textContent = "Refresh the page to start a new session";
+          composer.classList.add("disabled");
         });
       }
 
-      sendHandler = async (file) => {
+      sendTextHandler = async (text) => {
+        if (!activeConn || !activeConn.open) return;
+        activeConn.send({ type: "text", text });
+        appendTextBubble(text, "sent");
+      };
+
+      sendFileHandler = async (file) => {
         if (!activeConn || !activeConn.open) return;
         if (file.size > 1024 ** 3) {
           const ok = confirm("This file is over 1 GB. WebRTC holds files in browser RAM and may crash. Use Local Turbo Mode for huge files. Continue anyway?");
           if (!ok) return;
         }
 
+        const localUrl = URL.createObjectURL(file);
         activeConn.send({ type: "meta", name: file.name, size: file.size, mime: file.type || "application/octet-stream" });
+
         let offset = 0;
         while (offset < file.size) {
           if (activeConn.dataChannel && activeConn.dataChannel.bufferedAmount > 1024 * 1024) {
@@ -710,23 +812,51 @@
           offset += buffer.byteLength;
           updateProgress(`Sending ${file.name}`, Math.round((offset / file.size) * 100));
         }
+
         activeConn.send({ type: "end" });
+        appendFileBubble({ name: file.name, size: file.size, url: localUrl, mime: file.type }, "sent");
         updateProgress(`Sent ${file.name}`, 100);
       };
     }
 
-    // Shared drag-and-drop / file picker wiring
-    async function handleFiles(fileList) {
-      for (const file of fileList) {
-        if (sendHandler) await sendHandler(file);
-      }
+    // ==========================================
+    // COMPOSER & DRAG-AND-DROP WIRING
+    // ==========================================
+    async function submitMessage() {
+      const text = msgInput.value.trim();
+      if (!text || !sendTextHandler) return;
+      msgInput.value = "";
+      await sendTextHandler(text);
     }
 
-    dropzone.onclick = () => fileInput.click();
-    fileInput.onchange = async () => { await handleFiles(fileInput.files); fileInput.value = ""; };
-    dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add("dragover"); };
-    dropzone.ondragleave = () => dropzone.classList.remove("dragover");
-    dropzone.ondrop = async (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); await handleFiles(e.dataTransfer.files); };
+    sendBtn.onclick = submitMessage;
+    msgInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); submitMessage(); }
+    });
+
+    attachBtn.onclick = () => fileInput.click();
+    fileInput.onchange = async () => {
+      for (const file of fileInput.files) {
+        if (sendFileHandler) await sendFileHandler(file);
+      }
+      fileInput.value = "";
+    };
+
+    chatCard.ondragover = (e) => {
+      e.preventDefault();
+      if (!composer.classList.contains("disabled")) dropOverlay.classList.remove("hidden");
+    };
+    chatCard.ondragleave = (e) => {
+      if (!chatCard.contains(e.relatedTarget)) dropOverlay.classList.add("hidden");
+    };
+    chatCard.ondrop = async (e) => {
+      e.preventDefault();
+      dropOverlay.classList.add("hidden");
+      if (composer.classList.contains("disabled")) return;
+      for (const file of e.dataTransfer.files) {
+        if (sendFileHandler) await sendFileHandler(file);
+      }
+    };
 
     if (isLocalMode) initLocalMode();
     else initWebRtcMode();
